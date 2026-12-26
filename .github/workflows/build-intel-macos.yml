@@ -1,7 +1,8 @@
 name: Build Intel macOS (test)
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [build/intel-macos]
 
 permissions:
   contents: read

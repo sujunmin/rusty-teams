@@ -1,0 +1,32 @@
+name: Build Intel macOS (test)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-intel:
+    name: macOS Intel
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ecfa67c55b100c324a7090ededdf3fc58aba7683
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.1
+          targets: x86_64-apple-darwin
+
+      - name: Build
+        env:
+          MACOS_TARGET: x86_64-apple-darwin
+        run: scripts/build-macos.sh crates/app teams
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: teams-macos-intel
+          path: target/x86_64-apple-darwin/release/teams-macos.zip

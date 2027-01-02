@@ -683,22 +683,22 @@ impl AppState {
         if !ringing {
             return RingAnswer::Gone;
         }
+        let mode = if video {
+            AcceptMode::Video
+        } else {
+            AcceptMode::Audio
+        };
         // A second card for a ring whose answer is already queued: that answer stands,
         // and asking again would only refuse it. Another switch blocks this one.
         match &self.meeting_switch {
             Some(super::meeting_switch::MeetingSwitch::Incoming(pending))
-                if pending.ring_id == ring_id =>
+                if pending.ring_id == ring_id && pending.mode == mode =>
             {
                 return RingAnswer::Answered;
             }
             Some(_) => return RingAnswer::CannotNow,
             None => {}
         }
-        let mode = if video {
-            AcceptMode::Video
-        } else {
-            AcceptMode::Audio
-        };
         self.accept_ring(ring_id, mode, cx);
         // Answered at once, or queued behind holding the running call. Anything else
         // (no room, calls unavailable, another switch) leaves the ring ringing; a switch

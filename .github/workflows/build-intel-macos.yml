@@ -1,0 +1,32 @@
+name: Build Intel macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-intel-macos:
+    name: Build Intel macOS (x86_64)
+    runs-on: macos-14
+    env:
+      MACOS_TARGET: x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macos-x86_64-apple-darwin
+      - name: Build macOS app (Intel)
+        env:
+          MACOS_TARGET: x86_64-apple-darwin
+        run: bash scripts/build-macos.sh
+      - name: Upload Intel macOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: rusty-teams-macos-intel-x86_64
+          path: target/x86_64-apple-darwin/release/teams-macos.zip
+          if-no-files-found: error

@@ -2,6 +2,9 @@ name: Build Intel macOS
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - build/intel-macos
 
 permissions:
   contents: read

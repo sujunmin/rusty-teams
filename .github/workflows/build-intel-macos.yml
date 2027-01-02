@@ -12,21 +12,23 @@ permissions:
 jobs:
   build-intel-macos:
     name: Build Intel macOS (x86_64)
-    runs-on: macos-14
+    runs-on: macos-latest
+    timeout-minutes: 90
     env:
       MACOS_TARGET: x86_64-apple-darwin
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@dc9b9ee58aeb8e2bc3fcd5e2b3c3e63e7d7f38f3
         with:
+          toolchain: 1.100.1
           targets: x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
         with:
-          key: macos-x86_64-apple-darwin
+          key: build-macos-intel-x86_64
       - name: Build macOS app (Intel)
         env:
           MACOS_TARGET: x86_64-apple-darwin
-        run: bash scripts/build-macos.sh
+        run: scripts/build-macos.sh crates/app teams
       - name: Upload Intel macOS app
         uses: actions/upload-artifact@v4
         with:
